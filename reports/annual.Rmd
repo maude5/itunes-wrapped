@@ -1,0 +1,406 @@
+---
+title: "Itunes Wrapped `r params$year`"
+author: "maude"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    theme:
+      bootswatch: minty
+params:
+  year: 2025
+  version: "public"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+setwd("C:/Users/Lenovo/Music/06 - Stats + data/itunes wrapped/2025/itunes wrapped")
+
+#importing data
+load("music.RData")
+source("functions.R")
+
+#loading packages
+library(tidyverse)
+library(bslib)
+
+#variables for multiple use
+ord_months = c("January", "February", "March", "April", "May", "June", "July", "August",
+                                   "September", "October", "November", "December")
+
+#number formatting
+knitr::knit_hooks$set(inline = function(x) {
+  if(!is.numeric(x)){
+    x}else{
+      format(x, big.mark = "", decimal.mark = ".", digits = 1)
+      }
+  })
+```
+
+# Your `r params$year` music statistics
+
+In `r params$year`, you listened to `r sum(music$total_plays_year > 0)` songs for a total of `r sum(music$total_plays_year)` plays. You listened at least once to `r sum(music$total_plays_year > 0) / nrow(music) * 100` % of the songs in your library!
+
+```{r}
+plays_by_month <- music %>% 
+  summarise(Plays_January = sum(total_plays_jan),
+            Playtime_January = sum(total_playtime_jan),
+            Plays_February = sum(total_plays_feb),
+            Playtime_February = sum(total_playtime_feb),
+            Plays_March = sum(total_plays_mar),
+            Playtime_March = sum(total_playtime_mar),
+            Plays_April = sum(total_plays_apr),
+            Playtime_April = sum(total_playtime_apr),
+            Plays_May = sum(total_plays_may),
+            Playtime_May = sum(total_playtime_may),
+            Plays_June = sum(total_plays_june),
+            Playtime_June = sum(total_playtime_june),
+            Plays_July = sum(total_plays_july),
+            Playtime_July = sum(total_playtime_july),
+            Plays_August = sum(total_plays_aug),
+            Playtime_August = sum(total_playtime_aug),
+            Plays_September = sum(total_plays_sept),
+            Playtime_September = sum(total_playtime_sept),
+            Plays_October = sum(total_plays_oct),
+            Playtime_October = sum(total_playtime_oct),
+            Plays_November = sum(total_plays_nov),
+            Playtime_November = sum(total_playtime_nov),
+            Plays_December = sum(total_plays_dec),
+            Playtime_December = sum(total_playtime_dec)) %>% #computing monthly totals
+  pivot_longer(cols = everything(), names_to = c(".value", "Month"), names_sep = "\\_") %>% 
+  arrange(factor(Month, levels = ord_months)) %>% 
+  mutate("Average playtime / day" = time_format(Playtime / days_in_month(dmy(paste("1 ", Month, " ", params$year))))) %>% 
+  select(Month, Plays, "Average playtime / day")
+```
+
+You spent `r time_format(sum(music$total_playtime_year))` listening to music, on average `r time_format(sum(music$total_playtime_year) / 365)` a day. Your busiest music playing month was `r plays_by_month$Month[plays_by_month$Plays == max(plays_by_month$Plays)]` and your least was `r plays_by_month$Month[plays_by_month$Plays == min(plays_by_month$Plays)]`. 
+
+#### Check out the rest of your year : 
+
+```{r}
+plays_by_month %>% 
+  knitr::kable()
+```
+
+
+## Your top <span class="badge bg-primary">artists</span>
+
+```{r}
+top_artists_year <- music %>% 
+  group_by(artist_computed) %>% 
+  summarise(Plays = sum(total_plays_year),
+            Playtime = time_format(sum(total_playtime_year)),
+            "# of songs in library" = n(),
+            "Average plays / song" = round(sum(total_plays_year) / n(), 1)) %>% 
+  rename(Artist = artist_computed) %>% 
+  arrange(desc(Plays))
+```
+
+
+#### Your top <span class="badge bg-primary">artist</span> this year was `r top_artists_year$Artist[1]` !
+
+```{r, out.width = '75%', fig.alt = "A picture of the artist NNAMDÏ"}
+knitr::include_graphics("attachments/nnamdi.jpg", error = FALSE)
+```
+
+You played their songs `r top_artists_year$Plays[1]` times, for a total of `r top_artists_year$Playtime[1]`.
+
+### Here is the rest of your top <span class="badge bg-primary">artists</span> for `r params$year`: {.tabset}
+
+#### All year
+
+```{r}
+knitr::kable(
+  top_artists_year %>% 
+  head(n = 10)
+  )
+```
+
+#### By month
+
+```{r}
+music %>%
+  group_by(artist_computed) %>%
+  summarise(Plays_January = sum(total_plays_jan),
+            Playtime_January = time_format(sum(total_playtime_jan)),
+            Plays_February = sum(total_plays_feb),
+            Playtime_February = time_format(sum(total_playtime_feb)),
+            Plays_March = sum(total_plays_mar),
+            Playtime_March = time_format(sum(total_playtime_mar)),
+            Plays_April = sum(total_plays_apr),
+            Playtime_April = time_format(sum(total_playtime_apr)),
+            Plays_May = sum(total_plays_may),
+            Playtime_May = time_format(sum(total_playtime_may)),
+            Plays_June = sum(total_plays_june),
+            Playtime_June = time_format(sum(total_playtime_june)),
+            Plays_July = sum(total_plays_july),
+            Playtime_July = time_format(sum(total_playtime_july)),
+            Plays_August = sum(total_plays_aug),
+            Playtime_August = time_format(sum(total_playtime_aug)),
+            Plays_September = sum(total_plays_sept),
+            Playtime_September = time_format(sum(total_playtime_sept)),
+            Plays_October = sum(total_plays_oct),
+            Playtime_October = time_format(sum(total_playtime_oct)),
+            Plays_November = sum(total_plays_nov),
+            Playtime_November = time_format(sum(total_playtime_nov)),
+            Plays_December = sum(total_plays_dec),
+            Playtime_December = time_format(sum(total_playtime_dec))) %>% #computing monthly totals for artists
+  pivot_longer(cols  = -artist_computed, names_to = c(".value", "Month"), names_sep = "\\_") %>%
+  rename(Artist = artist_computed) %>%
+  group_by(Month) %>%
+  filter(Plays == max(Plays)) %>% #keeping only top artist for each month
+  arrange(factor(Month, levels = ord_months)) %>% 
+  select(Month, everything()) %>% #months first
+  knitr::kable()
+```
+
+## Your top <span class="badge bg-secondary">albums</span>
+
+```{r}
+top_albums_year <- music %>% 
+  group_by(artist_computed, Album) %>% 
+  summarise(Year = mean(Year),
+            Plays = sum(total_plays_year),
+            Playtime = time_format(sum(total_playtime_year))) %>% 
+  rename(Artist = artist_computed) %>% 
+  arrange(desc(Plays))
+```
+
+
+#### Your top <span class="badge bg-secondary">album</span> this year was `r top_albums_year$Album[1]` by `r top_albums_year$Artist[1]` !
+
+```{r, out.width = '65%', fig.alt = "Please Have a Seat by NNAMDÏ"}
+knitr::include_graphics("attachments/please have a seat.jpg", error = FALSE) ##CHANGE
+```
+
+You listened to songs from this album for `r top_albums_year$Playtime[1]`, with `r top_albums_year$Plays[1]` plays total.
+
+### Here is the rest of your top <span class="badge bg-secondary">albums</span> for `r params$year`: {.tabset}
+
+#### All year
+
+```{r}
+knitr::kable(
+  top_albums_year %>% 
+  head(n = 10)
+  )
+```
+
+#### By month
+
+```{r}
+music %>%
+  group_by(Album_Artist, Album) %>%
+  summarise(Year = min(Year, na.rm = TRUE),
+            Plays_January = sum(total_plays_jan),
+            Playtime_January = time_format(sum(total_playtime_jan)),
+            Plays_February = sum(total_plays_feb),
+            Playtime_February = time_format(sum(total_playtime_feb)),
+            Plays_March = sum(total_plays_mar),
+            Playtime_March = time_format(sum(total_playtime_mar)),
+            Plays_April = sum(total_plays_apr),
+            Playtime_April = time_format(sum(total_playtime_apr)),
+            Plays_May = sum(total_plays_may),
+            Playtime_May = time_format(sum(total_playtime_may)),
+            Plays_June = sum(total_plays_june),
+            Playtime_June = time_format(sum(total_playtime_june)),
+            Plays_July = sum(total_plays_july),
+            Playtime_July = time_format(sum(total_playtime_july)),
+            Plays_August = sum(total_plays_aug),
+            Playtime_August = time_format(sum(total_playtime_aug)),
+            Plays_September = sum(total_plays_sept),
+            Playtime_September = time_format(sum(total_playtime_sept)),
+            Plays_October = sum(total_plays_oct),
+            Playtime_October = time_format(sum(total_playtime_oct)),
+            Plays_November = sum(total_plays_nov),
+            Playtime_November = time_format(sum(total_playtime_nov)),
+            Plays_December = sum(total_plays_dec),
+            Playtime_December = time_format(sum(total_playtime_dec))) %>% #computing monthly totals for albums
+  ungroup() %>% 
+  pivot_longer(cols  = -c(Album_Artist, Album, Year), names_to = c(".value", "Month"), names_sep = "\\_") %>%
+  rename(Artist = Album_Artist) %>%
+  group_by(Month) %>%
+  filter(!is.na(Album)) %>%
+  filter(Plays == max(Plays)) %>% #keeping only top album for each month
+  arrange(factor(Month, levels = ord_months)) %>% 
+  select(Month, everything()) %>% #months first
+  knitr::kable()
+```
+
+#### Favourite recent releases
+
+<img src="attachments/a complicated woman.png" align="left" width="15%" alt="A Complicated Woman by Self Esteem" style="margin:15px 15px"/>
+<img src="attachments/wide open horses.jpg" align="right" width="15%" alt="Wide open, horses by James Vincent McMorrow" style="margin:15px 15px"/>
+
+Your most played `r params$year` release was `r top_albums_year$Album[top_albums_year$Year == params$year & top_albums_year$Plays == max(top_albums_year$Plays[top_albums_year$Year == params$year], na.rm = TRUE)]` by `r top_albums_year$Artist[top_albums_year$Year == params$year & top_albums_year$Plays == max(top_albums_year$Plays[top_albums_year$Year == params$year], na.rm = TRUE)]`, while your most listened album that came out in the previous year (`r params$year - 1`) was `r top_albums_year$Album[top_albums_year$Year == params$year - 1 & top_albums_year$Plays == max(top_albums_year$Plays[top_albums_year$Year == params$year - 1], na.rm = TRUE)]` by `r top_albums_year$Artist[top_albums_year$Year == params$year - 1 & top_albums_year$Plays == max(top_albums_year$Plays[top_albums_year$Year == params$year - 1], na.rm = TRUE)]`.
+
+</br></br>
+
+## Your top <span class="badge bg-info">songs</span>
+
+### {.tabset}
+
+Here are your top 100 songs from `r params$year` :
+
+#### 1-10
+
+```{r}
+top_songs_year <- music %>%
+arrange(desc(total_plays_year)) %>%
+mutate(Position = row_number()) %>%
+select(Position, Title, Artist, Album, Year, Plays = total_plays_year)
+
+knitr::kable(top_songs_year[1:10,])
+```
+
+#### 11-20
+
+```{r}
+knitr::kable(top_songs_year[11:20,])
+```
+
+#### 21-30
+
+```{r}
+knitr::kable(top_songs_year[21:30,])
+```
+
+#### 31-40
+
+```{r}
+knitr::kable(top_songs_year[31:40,])
+```
+
+#### 41-50
+
+```{r}
+knitr::kable(top_songs_year[41:50,])
+```
+
+#### 51-60
+
+```{r}
+knitr::kable(top_songs_year[51:60,])
+```
+
+#### 61-70
+
+```{r}
+knitr::kable(top_songs_year[61:70,])
+```
+
+#### 71-80
+
+```{r}
+knitr::kable(top_songs_year[71:80,])
+```
+
+#### 81-90
+
+```{r}
+knitr::kable(top_songs_year[81:90,])
+```
+
+#### 91-100
+
+```{r}
+knitr::kable(top_songs_year[91:100,])
+```
+
+# All-time library statistics {.tabset}
+
+```{r}
+n_dec <- nrow(music)
+added <- sum(year(as_datetime(music$added)) == params$year)
+removed <- n_prevyear + added - n_dec #n_prevyear loaded with music.RData
+```
+
+In `r params$year`, your library grew by `r (n_dec - n_prevyear) / n_prevyear * 100` %, adding `r added` songs and removing `r removed`.
+
+How have your all-time favourites changed in `r params$year`? Let's see :
+
+## Top artists
+
+```{r}
+music %>%
+  group_by(artist_computed) %>%
+  summarise(
+    plays_prevyear = sum(playcount_prevyear),
+    plays_dec = sum(playcount_dec)
+  ) %>%
+  arrange(desc(plays_prevyear)) %>%
+  mutate(pos_prevyear = row_number()) %>%
+  arrange(desc(plays_dec)) %>%
+  mutate(pos_dec = row_number(),
+         pos_var = pos_prevyear - pos_dec) %>%
+  mutate(pos_var = if_else(pos_var > 0,
+                          paste0("+", pos_var),
+                          if_else(pos_var == 0,
+                            "-",
+                            as.character(pos_var)))) %>%
+  select(pos_dec, plays_dec, artist_computed, pos_var) %>%
+  rename(
+    !!sym(paste0("Position change from ", params$year - 1)) := pos_var,
+    !!sym(paste0("Position (", params$year, ")")) := pos_dec,
+    !!sym(paste0("All time plays (", params$year, ")")) := plays_dec,
+    Artist = artist_computed
+  ) %>%
+  head(n = 10) %>%
+  knitr::kable()
+```
+
+## Top albums
+
+```{r}
+music %>%
+  group_by(Album_Artist, Album) %>%
+  summarise(
+    Year = min(Year, na.rm = TRUE),
+    plays_prevyear = sum(playcount_prevyear),
+    plays_dec = sum(playcount_dec)
+  ) %>%
+  ungroup() %>% 
+  arrange(desc(plays_prevyear)) %>%
+  mutate(pos_prevyear = row_number()) %>%
+  arrange(desc(plays_dec)) %>%
+  mutate(pos_dec = row_number(),
+         pos_var = pos_prevyear - pos_dec) %>%
+  mutate(pos_var = if_else(pos_var > 0,
+                          paste0("+", pos_var),
+                          if_else(pos_var == 0,
+                            "-",
+                            as.character(pos_var)))) %>%
+  select(pos_dec, plays_dec, Album, Album_Artist, Year, pos_var) %>%
+  rename(
+    !!sym(paste0("Position change from ", params$year - 1)) := pos_var,
+    !!sym(paste0("Position (", params$year, ")")) := pos_dec,
+    !!sym(paste0("All time plays (", params$year, ")")) := plays_dec,
+    Artist = Album_Artist
+  ) %>%
+  head(n = 10) %>%
+  knitr::kable()
+```
+
+## Top songs
+
+```{r}
+music %>%
+  arrange(desc(playcount_prevyear)) %>%
+  mutate(pos_prevyear = row_number()) %>%
+  arrange(desc(playcount_dec)) %>%
+  mutate(pos_dec = row_number(),
+         pos_var = pos_prevyear - pos_dec,
+         "Date added to library" = substr(added, 1, 10)) %>%
+  mutate(pos_var = if_else(pos_var > 0,
+                          paste0("+", pos_var),
+                          if_else(pos_var == 0,
+                            "-",
+                            as.character(pos_var)))) %>%
+  select(pos_dec, playcount_dec, Title, Artist, Album, "Date added to library", pos_var) %>%
+  rename(
+    !!sym(paste0("Position change from ", params$year - 1)) := pos_var,
+    !!sym(paste0("Position (", params$year, ")")) := pos_dec,
+    !!sym(paste0("All time plays (", params$year, ")")) := playcount_dec,
+    ) %>%
+  head(n = 10) %>%
+  knitr::kable()
+```
